@@ -126,6 +126,33 @@ describe('IncidentFlow API Integration Tests', () => {
     assert.match(res.body.data.timeline[0].message, /resolved/);
   });
 
+  it('PATCH /api/incidents/:id resets resolvedAt to null when reopening a resolved incident', async () => {
+    const created = await Incident.create({
+      title: 'Expired TLS certificate blocking egress',
+      description: 'Outbound HTTPS calls failing with certificate expired errors across services.',
+      service: 'egress-proxy',
+      severity: 'high',
+      status: 'investigating',
+      assignee: 'Maya',
+    });
+
+    // Resolve the incident first so resolvedAt is populated.
+    const resolveRes = await request(app)
+      .patch(`/api/incidents/${created._id}`)
+      .send({ status: 'resolved', updatedBy: 'Maya' });
+    assert.equal(resolveRes.status, 200);
+    assert.equal(resolveRes.body.data.status, 'resolved');
+    assert.ok(resolveRes.body.data.resolvedAt);
+
+    // Reopen the incident and verify resolvedAt is cleared.
+    const reopenRes = await request(app)
+      .patch(`/api/incidents/${created._id}`)
+      .send({ status: 'open', updatedBy: 'Maya' });
+    assert.equal(reopenRes.status, 200);
+    assert.equal(reopenRes.body.data.status, 'open');
+    assert.equal(reopenRes.body.data.resolvedAt, null);
+  });
+
   it('POST /api/incidents/:id/timeline appends a timeline note and rejects empty notes', async () => {
     const created = await Incident.create({
       title: 'CDN edge purge delay',

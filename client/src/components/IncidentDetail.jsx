@@ -130,7 +130,11 @@ export default function IncidentDetail({
           <button
             type="button"
             className="btn btn-danger"
-            onClick={() => onDelete(incident._id)}
+            onClick={async () => {
+              if (window.confirm('Are you sure you want to delete this incident? This action cannot be undone.')) {
+                await onDelete(incident._id);
+              }
+            }}
             disabled={saving}
           >
             Delete

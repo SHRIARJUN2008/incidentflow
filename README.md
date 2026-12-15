@@ -97,17 +97,47 @@ npm test
 ```
 
 ## 7. Screenshots / Demonstration
-> Add screenshots or a short screen recording of the running application here before submitting your GitHub repository.
+### Incident Dashboard & Filters
+![dashboard.png](screenshots/dashboard.png)
+
+### Incident Triage & Timeline Panel
+![detail.png](screenshots/detail.png)
+
+### Log New Incident Modal
+![create.png](screenshots/create.png)
 
 ## 8. AI Development Experience (Code0 VS Code Extension)
-> Open this project in VS Code with the **Code0** extension (`frigga.code0`) and document your hands-on experience using it during development, debugging, and verification.
+I used the **CodeZero AI IDE (`frigga.code0`)** VS Code extension connected via OpenRouter (`Auto (free)`) in **asks first** mode. Because CodeZero proposes a plan before modifying files, it made it easy to review diffs carefully, understand how backend and frontend modules interact, and validate every change locally before accepting it.
 
-## 9. Specific Tasks Completed with Code0 (3–5 Activities)
-> Document 3–5 concrete activities you performed with Code0 in VS Code (e.g., component review, API validation, database schema check, debugging, or test generation), including:
-> 1. **Task & Prompt/Context** — What you asked Code0 to assist with
-> 2. **How Code0 Helped** — What suggestions or code it produced
-> 3. **Independent Verification** — How you tested/verified the behavior yourself
-> 4. **Final Outcome** — Result in the codebase
+![code0-chat.png](screenshots/code0-chat.png)
+
+## 9. Specific Tasks Completed with Code0
+1. **Codebase & Aggregation Logic Review (`server/src/controllers/incidentController.js`)**
+   - **How Code0 helped**: Explained how query filters (`status`, `severity`, `search`, `sort`) are constructed and how the MongoDB `$group` aggregation pipeline computes `total`, `open`, `critical`, and `resolved` metrics.
+   - **Independent verification**: Inspected the aggregation conditions in `incidentController.js` directly and verified via live API responses that `critical` excludes `resolved` incidents while `open` includes `open`, `investigating`, and `mitigated`.
+   - **Outcome**: Confirmed dashboard metrics match expected operational triage rules.
+
+2. **Delete Confirmation Guard (`client/src/components/IncidentDetail.jsx`)**
+   - **How Code0 helped**: Planned and added a user confirmation prompt before triggering `onDelete(incident._id)` to prevent accidental deletions.
+   - **Independent verification**: Tested in Chrome (`http://localhost:5173`) by clicking **Delete** and choosing **Cancel** (incident remained intact) and then **OK** (incident was deleted and stats updated).
+   - **Outcome**: Added safer UX around destructive actions.
+
+   ![ui-changes.png](screenshots/ui-changes.png)
+
+3. **Reopen-Incident Integration Test (`server/tests/incident.test.js`)**
+   - **How Code0 helped**: Added an automated integration test covering transitioning a `resolved` incident back to `open` and asserting that `resolvedAt` resets to `null`.
+   - **Independent verification**: Ran `npm test` in `server/` (`node --test` with `supertest` and `mongodb-memory-server`) and verified all 8 integration tests passed.
+   - **Outcome**: Expanded automated coverage for the Mongoose pre-save status hook.
+
+   ![tests-passed.png](screenshots/tests-passed.png)
+
+4. **Offline / Unreachable API Error Handling (`client/src/api/incidentApi.js`)**
+   - **How Code0 helped**: Reviewed fetch error paths and improved error messaging when the Express backend is unreachable.
+   - **Independent verification**: Stopped the backend (`Ctrl + C`), refreshed Chrome to confirm a clear offline error banner appeared, restarted `npm run dev:demo`, and clicked **Retry** to verify clean recovery.
+   - **Outcome**: Cleaner user-facing error recovery during backend downtime.
+
+   ![api-verification.png](screenshots/api-verification.png)
+
 
 ## Known Limitations
 - Single-workspace model without user authentication/JWT (intended for lightweight internal team triage).
